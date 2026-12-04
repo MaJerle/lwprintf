@@ -24,3 +24,10 @@ jobs:
         working-directory: tests
         run: |
           python3 test.py --github
+
+      - name: Run 32-bit Tests
+        working-directory: tests
+        run: |
+          cmake -S . -B test_basic/__build__32 -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DLWPRINTF_TEST_ARCH=32 -DTEST_CMAKE_FILE_NAME="$PWD/test_basic/cmake.cmake"
+          cmake --build test_basic/__build__32
+          ctest --test-dir test_basic/__build__32 --output-on-failure
