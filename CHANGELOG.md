@@ -2,6 +2,7 @@
 
 ## Develop
 
+- Fix precision being ignored for integer types (`%.5d` with `3` printed `3`), and a negative `*` precision being treated as `0`
 - Fix exponent when rounding carries into the next power of 10 in `%e` and `%g` (`9.96` with `%.1e` printed `10.0e+00`)
 
 ## v1.1.0
