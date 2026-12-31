@@ -130,6 +130,20 @@ test_run(void) {
     do_test(buffer, sizeof(buffer), "0000000000001.2346e-01", 22, "%022.4e", 0.123456);
     do_test(buffer, sizeof(buffer), "1.234560e-09", 12, "%e", 0.00000000123456);
 
+    /* Precision is the minimum number of digits for integer types */
+    do_test(buffer, sizeof(buffer), "00003", 5, "%.5d", 3);
+    do_test(buffer, sizeof(buffer), "-00003", 6, "%.5d", -3);
+    do_test(buffer, sizeof(buffer), "     003", 8, "%08.3d", 3);
+    do_test(buffer, sizeof(buffer), "-003    |", 9, "%-8.3d|", -3);
+    do_test(buffer, sizeof(buffer), "+003", 4, "%+.3d", 3);
+    do_test(buffer, sizeof(buffer), "", 0, "%.0d", 0);
+    do_test(buffer, sizeof(buffer), "     ", 5, "%5.0u", 0U);
+    do_test(buffer, sizeof(buffer), "0x005", 5, "%#.3x", 5U);
+    do_test(buffer, sizeof(buffer), "0005", 4, "%#.4o", 5U);
+    do_test(buffer, sizeof(buffer), "0", 1, "%#.0o", 0U);
+    do_test(buffer, sizeof(buffer), "0", 1, "%.*d", -1, 0);
+    do_test(buffer, sizeof(buffer), "abc", 3, "%.*s", -1, "abc");
+
     /* Width without precision counts the default 6 decimals */
     do_test(buffer, sizeof(buffer), "  3.500000", 10, "%10f", 3.5);
     do_test(buffer, sizeof(buffer), "3.500000  ", 10, "%-10f", 3.5);

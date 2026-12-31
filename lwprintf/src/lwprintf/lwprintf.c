@@ -363,6 +363,7 @@ prv_longest_unsigned_int_to_str(lwprintf_int_t* lwi, uint_maxtype_t num) {
     char num_buf[33], *num_buf_ptr = &num_buf[sizeof(num_buf)];
     char adder_ch = (lwi->m.flags.uc ? 'A' : 'a') - 10;
     size_t len = 0;
+    int zeros = 0;
 
     /* Check if number is zero */
     lwi->m.flags.is_num_zero = num == 0;
@@ -377,11 +378,31 @@ prv_longest_unsigned_int_to_str(lwprintf_int_t* lwi, uint_maxtype_t num) {
 
     /* Calculate and generate the output */
     len = sizeof(num_buf) - (size_t)((uintptr_t)num_buf_ptr - (uintptr_t)num_buf) - 1;
-    prv_out_str_before(lwi, len);
+
+    /* For integers, precision is the minimum number of digits, and it disables the zero flag */
+    if (lwi->m.flags.precision) {
+        lwi->m.flags.zero = 0;
+        /* Zero with zero precision prints no digits, except for the octal alternate form */
+        if (num_buf_ptr[0] == '0' && lwi->m.precision == 0 && !(lwi->m.flags.alt && lwi->m.base == 8)) {
+            ++num_buf_ptr;
+            len = 0;
+        }
+        if (lwi->m.precision > (int)len) {
+            zeros = lwi->m.precision - (int)len;
+            if (lwi->m.base == 8) {
+                lwi->m.flags.alt = 0; /* Leading zero is already there */
+            }
+        }
+    }
+
+    prv_out_str_before(lwi, len + (size_t)zeros);
+    for (int i = 0; i < zeros; ++i) {
+        lwi->out_fn(lwi, '0');
+    }
     for (; *num_buf_ptr;) {
         lwi->out_fn(lwi, *num_buf_ptr++);
     }
-    prv_out_str_after(lwi, len);
+    prv_out_str_after(lwi, len + (size_t)zeros);
     return 1;
 }
 
@@ -840,6 +861,7 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
             lwi->m.flags.precision = 1;
             if (*++fmt == '*') { /* Variable check */
                 const int pr = (int)va_arg(arg, int);
+                lwi->m.flags.precision = pr >= 0; /* Negative precision means it is omitted */
                 lwi->m.precision = pr > 0 ? pr : 0;
                 ++fmt;
             } else if (CHARISNUM(*fmt)) { /* Directly in the string */
