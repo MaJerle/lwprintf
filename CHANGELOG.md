@@ -2,8 +2,13 @@
 
 ## Develop
 
+## v1.1.1
+
 - Fix precision being ignored for integer types (`%.5d` with `3` printed `3`), and a negative `*` precision being treated as `0`
+- Fix width being applied without the default `6` decimals in `%f` and `%e` (`%10f` with `3.5` printed 17 characters)
 - Fix exponent when rounding carries into the next power of 10 in `%e` and `%g` (`9.96` with `%.1e` printed `10.0e+00`)
+- Fix exponents of `100` and above in `%e` and `%g` (`1e123` printed exponent `e+101`)
+- Fix `%a` still using `double` when `LWPRINTF_CFG_SUPPORT_TYPE_FLOAT` is disabled
 
 ## v1.1.0
 
