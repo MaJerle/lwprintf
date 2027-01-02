@@ -2,6 +2,9 @@
 
 ## Develop
 
+- Fix `L` and `t` length modifiers being printed as text, without reading the argument (`%Lf` printed `Lf`)
+- Fix `%zd` and `%jd` reading the argument as `int`
+
 ## v1.1.1
 
 - Fix precision being ignored for integer types (`%.5d` with `3` printed `3`), and a negative `*` precision being treated as `0`

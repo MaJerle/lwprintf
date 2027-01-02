@@ -34,6 +34,7 @@
 #include "lwprintf/lwprintf.h"
 #include <float.h>
 #include <limits.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #if LWPRINTF_CFG_OS
@@ -141,8 +142,9 @@ typedef struct lwprintf_int {
             /* Length modified flags */
             uint8_t longlong    : 2; /*!< Flag indicatin long-long number, used with 'l' (1) or 'll' (2) mode */
             uint8_t char_short  : 2; /*!< Used for 'h' (1 = short) or 'hh' (2 = char) length modifier */
-            uint8_t sz_t        : 1; /*!< Status for size_t length integer type */
+            uint8_t sz_t        : 1; /*!< Status for size_t or ptrdiff_t length integer type */
             uint8_t umax_t      : 1; /*!< Status for uintmax_z length integer type */
+            uint8_t longdouble  : 1; /*!< Flag indicating long double number, used with 'L' mode */
 
             uint8_t uc          : 1; /*!< Uppercase flag */
             uint8_t is_negative : 1; /*!< Status if number is negative */
@@ -886,8 +888,12 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
                     ++fmt;
                 }
                 break;
-            case 'L': break;
+            case 'L':
+                lwi->m.flags.longdouble = 1; /* Long double flag */
+                ++fmt;
+                break;
             case 'z':
+            case 't':                  /* ptrdiff_t has the same size as size_t */
                 lwi->m.flags.sz_t = 1; /* Size T flag */
                 ++fmt;
                 break;
@@ -895,7 +901,6 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
                 lwi->m.flags.umax_t = 1; /* uintmax_t flag */
                 ++fmt;
                 break;
-            case 't': break;
             default: detected = 0;
         }
 
@@ -909,7 +914,12 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
             case 'a':
             case 'A':
                 /* Double in hexadecimal notation */
-                (void)va_arg(arg, double);      /* Read argument to ignore it and move to next one */
+                /* Read argument to ignore it and move to next one */
+                if (lwi->m.flags.longdouble) {
+                    (void)va_arg(arg, long double);
+                } else {
+                    (void)va_arg(arg, double);
+                }
                 prv_out_str_raw(lwi, "NaN", 3); /* Print string */
                 break;
 #endif /* LWPRINTF_CFG_SUPPORT_TYPE_FLOAT */
@@ -919,7 +929,11 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
             case 'i': {
                 /* Check for different length parameters */
                 lwi->m.base = 10;
-                if (lwi->m.flags.longlong == 0) {
+                if (lwi->m.flags.sz_t) {
+                    prv_longest_signed_int_to_str(lwi, (int_maxtype_t)va_arg(arg, ptrdiff_t));
+                } else if (lwi->m.flags.umax_t) {
+                    prv_longest_signed_int_to_str(lwi, (int_maxtype_t)va_arg(arg, intmax_t));
+                } else if (lwi->m.flags.longlong == 0) {
                     prv_longest_signed_int_to_str(lwi, (int_maxtype_t)va_arg(arg, signed int));
                 } else if (lwi->m.flags.longlong == 1) {
                     prv_longest_signed_int_to_str(lwi, (int_maxtype_t)va_arg(arg, signed long int));
@@ -1006,7 +1020,8 @@ prv_format(lwprintf_int_t* lwi, va_list arg) {
             case 'G':
 #endif /* LWPRINTF_CFG_SUPPORT_TYPE_ENGINEERING */
                 /* Double number in different format. Final output depends on type of format */
-                prv_double_to_str(lwi, (double)va_arg(arg, double));
+                prv_double_to_str(lwi, lwi->m.flags.longdouble ? (double)va_arg(arg, long double)
+                                                               : (double)va_arg(arg, double));
                 break;
 #endif /* LWPRINTF_CFG_SUPPORT_TYPE_FLOAT */
             case 'n': {

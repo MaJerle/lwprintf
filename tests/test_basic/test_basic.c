@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -177,6 +178,18 @@ test_run(void) {
     do_test(buffer, sizeof(buffer), "-000000123", 10, "%0*d", 10, -123);
     do_test(buffer, sizeof(buffer), "10", 2, "%zu", (size_t)10);
     do_test(buffer, sizeof(buffer), "10", 2, "%ju", (uintmax_t)10);
+    do_test(buffer, sizeof(buffer), "10 7", 4, "%tu %d", (ptrdiff_t)10, 7);
+    do_test(buffer, sizeof(buffer), "-10 7", 5, "%td %d", (ptrdiff_t)-10, 7);
+    do_test(buffer, sizeof(buffer), "-10 7", 5, "%zd %d", (ptrdiff_t)-10, 7);
+    do_test(buffer, sizeof(buffer), "-5000000000 7", 13, "%jd %d", (intmax_t)-5000000000LL, 7);
+#if PTRDIFF_MAX > INT32_MAX
+    do_test(buffer, sizeof(buffer), "-5000000000", 11, "%td", (ptrdiff_t)-5000000000LL);
+    do_test(buffer, sizeof(buffer), "-5000000000", 11, "%zd", (ptrdiff_t)-5000000000LL);
+#endif
+    do_test(buffer, sizeof(buffer), "1.50 7", 6, "%.2Lf %d", 1.5L, 7);
+    do_test(buffer, sizeof(buffer), "-1.5E+00 7", 10, "%.1LE %d", -1.5L, 7);
+    do_test(buffer, sizeof(buffer), "1.5 7", 5, "%Lg %d", 1.5L, 7);
+    do_test(buffer, sizeof(buffer), "NaN 7", 5, "%La %d", 1.5L, 7);
     do_test(buffer, sizeof(buffer), " 1024", 5, "% d", 1024);
     do_test(buffer, sizeof(buffer), " 1024", 5, "% 4d", 1024);
     do_test(buffer, sizeof(buffer), " 1024", 5, "% 3d", 1024);
