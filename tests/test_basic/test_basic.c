@@ -252,6 +252,16 @@ test_run(void) {
     do_test(buffer, sizeof(buffer), "0", 1, "%#b", 0);
     do_test(buffer, sizeof(buffer), "0B110", 5, "%#B", 6);
     do_test(buffer, sizeof(buffer), "0b110", 5, "%#b", 6);
+    do_test(buffer, sizeof(buffer), "100000000000000000000000000000000", 33, "%jb", (uintmax_t)UINT64_C(0x100000000));
+    do_test(buffer, sizeof(buffer),
+            "1111111111111111111111111111111111111111111111111111111111111111", 64, "%jb",
+            (uintmax_t)UINT64_C(0xFFFFFFFFFFFFFFFF));
+#if SIZE_MAX >= UINT64_MAX
+    do_test(buffer, sizeof(buffer), "100000000000000000000000000000000", 33, "%zb", (size_t)UINT64_C(0x100000000));
+    do_test(buffer, sizeof(buffer),
+            "1111111111111111111111111111111111111111111111111111111111111111", 64, "%zb",
+            (size_t)UINT64_C(0xFFFFFFFFFFFFFFFF));
+#endif
 
     /* Hex data */
     uint8_t my_arr[] = {0x01, 0x02, 0xB5, 0xC6, 0xD7};

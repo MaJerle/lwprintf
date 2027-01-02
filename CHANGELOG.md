@@ -2,6 +2,8 @@
 
 ## Develop
 
+- Fix stack buffer underflow when formatting values larger than 32 bits with `%zb` or `%jb`
+
 ## v1.1.1
 
 - Fix precision being ignored for integer types (`%.5d` with `3` printed `3`), and a negative `*` precision being treated as `0`

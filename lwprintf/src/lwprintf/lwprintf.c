@@ -359,8 +359,8 @@ prv_out_str(lwprintf_int_t* lwi, const char* buff, size_t buff_size) {
  */
 static int
 prv_longest_unsigned_int_to_str(lwprintf_int_t* lwi, uint_maxtype_t num) {
-    /* Start with digits length, support binary with int, that is 32-bits maximum width */
-    char num_buf[33], *num_buf_ptr = &num_buf[sizeof(num_buf)];
+    /* Size buffer for the widest unsigned value printed in binary plus null terminator */
+    char num_buf[sizeof(num) * CHAR_BIT + 1], *num_buf_ptr = &num_buf[sizeof(num_buf)];
     char adder_ch = (lwi->m.flags.uc ? 'A' : 'a') - 10;
     size_t len = 0;
     int zeros = 0;
